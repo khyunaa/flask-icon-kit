@@ -182,7 +182,7 @@ curl -X POST $ICON_API/icons \
 import { loadBrowserKit } from '../src/browser.js';
 
 // 배포한 생성 서버 주소. ?api=로 바꿔 열 수 있어요. Vercel 주소로 열면 같은 서버를 써요.
-const DEFAULT_API = '';
+const DEFAULT_API = 'https://flask-icon-kit.vercel.app/api';
 const params = new URLSearchParams(location.search);
 const API = (params.get('api') || (location.hostname.endsWith('.vercel.app') ? location.origin + '/api' : DEFAULT_API)).replace(/\/+$/, '');
 
