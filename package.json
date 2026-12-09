@@ -1,0 +1,31 @@
+{
+  "name": "flask-icon-kit",
+  "version": "0.1.0",
+  "description": "Flask 퀵메뉴 아이콘 스타일 스펙, 검사기, 생성 서버",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./browser": "./src/browser.js",
+    "./spec": "./spec/style.json"
+  },
+  "bin": {
+    "flask-icon": "./cli/flask-icon.js"
+  },
+  "files": ["src", "cli", "server", "spec", "refs", "examples"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node server/index.js",
+    "check:refs": "node cli/flask-icon.js check refs/*.svg",
+    "check:examples": "node cli/flask-icon.js check examples/*.svg",
+    "palette": "node cli/flask-icon.js palette"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12"
+  },
+  "author": "김현아",
+  "license": "MIT"
+}

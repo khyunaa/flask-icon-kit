@@ -1,0 +1,87 @@
+{
+  "name": "Flask quick menu icons",
+  "specVersion": "1.0.0",
+  "canvas": {
+    "width": 77,
+    "height": 77,
+    "viewBox": "0 0 77 77"
+  },
+  "background": {
+    "tag": "rect",
+    "width": 76.9231,
+    "height": 76.9231,
+    "rx": 12.8205,
+    "fill": "#f4f7ff"
+  },
+  "safeArea": {
+    "min": 9,
+    "max": 68
+  },
+  "accent": {
+    "color": "#264068",
+    "note": "남색 디테일 한 곳 (깃발, 커서, 화살표, 클립, 핀, 손잡이). Flask 아이콘 가족의 서명."
+  },
+  "palette": {
+    "maxDistance": 26,
+    "note": "refs/*.svg에서 추출한 색. 레퍼런스를 바꿨다면 `npx flask-icon palette --write`로 다시 뽑는다.",
+    "colors": [
+      "#ffffff",
+      "#f4f7ff",
+      "#eff4ff",
+      "#ebf1ff",
+      "#e0eaff",
+      "#dae6ff",
+      "#d4e2ff",
+      "#d3e1ff",
+      "#cdddff",
+      "#c5d7ff",
+      "#c4d6ff",
+      "#bbd0ff",
+      "#b9ceff",
+      "#adc7ff",
+      "#90b2ff",
+      "#82a8ff",
+      "#7da5ff",
+      "#78a1ff",
+      "#739eff",
+      "#709cff",
+      "#6695ff",
+      "#5a8dff",
+      "#4a82ff",
+      "#4b7fce",
+      "#417cff",
+      "#2065ff",
+      "#264068"
+    ]
+  },
+  "shapes": {
+    "min": 3,
+    "max": 40
+  },
+  "maxBytes": 9000,
+  "bannedElements": ["text", "image", "foreignObject", "script", "filter", "iframe"],
+  "rules": {
+    "canvas": "error",
+    "background": "error",
+    "palette": "error",
+    "accent": "error",
+    "elements": "error",
+    "complexity": "error"
+  },
+  "keyword": {
+    "maxLength": 20
+  },
+  "prompt": {
+    "referenceIds": ["career", "course", "calendar"],
+    "maxShapes": 30,
+    "maxKB": 7
+  },
+  "references": [
+    { "id": "school", "label": "학교생활", "file": "refs/school.svg" },
+    { "id": "career", "label": "취업-진로", "file": "refs/career.svg" },
+    { "id": "course", "label": "수강신청", "file": "refs/course.svg" },
+    { "id": "love", "label": "연애", "file": "refs/love.svg" },
+    { "id": "hobby", "label": "취미생활", "file": "refs/hobby.svg" },
+    { "id": "calendar", "label": "학사일정", "file": "refs/calendar.svg" }
+  ]
+}

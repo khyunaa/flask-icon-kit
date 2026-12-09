@@ -1,0 +1,26 @@
+{
+  "jokbo": {
+    "keyword": "족보",
+    "metaphor": "겹쳐 쌓인 시험지 + 정답 체크 배지 + 클립"
+  },
+  "club": {
+    "keyword": "동아리",
+    "metaphor": "세 사람이 모인 모습 + 동아리 깃발"
+  },
+  "cafeteria": {
+    "keyword": "학식",
+    "metaphor": "식판 위 밥그릇과 반찬 칸 + 젓가락"
+  },
+  "finals": {
+    "keyword": "기말고사",
+    "metaphor": "체크리스트 시험지 + 연필"
+  },
+  "ipsilenti": {
+    "keyword": "입실렌티",
+    "metaphor": "축제 응원봉 + 반짝이는 빛과 꽃가루"
+  },
+  "shuttle": {
+    "keyword": "셔틀버스",
+    "metaphor": "정면에서 본 셔틀버스"
+  }
+}
