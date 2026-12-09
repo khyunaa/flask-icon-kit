@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 120,
+      "includeFiles": "{spec,refs}/**"
+    }
+  },
+  "redirects": [{ "source": "/", "destination": "/demo/", "permanent": false }]
+}

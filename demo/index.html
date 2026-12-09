@@ -81,37 +81,44 @@ input:focus,textarea:focus{outline:2px solid var(--v);outline-offset:1px}
 .tok td:first-child{color:var(--mute);width:34%;padding-right:12px}
 pre{background:var(--tile);border-radius:14px;padding:14px 16px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 12px}
 footer{font-size:13px;color:var(--mute)}
+.steps{display:grid;gap:7px;margin:2px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;font-weight:700;flex:none}
+.steps li.on{color:var(--ink);font-weight:600}.steps li.on::before{border-color:var(--v);color:var(--v)}
+.steps li.done::before{background:var(--v);border-color:var(--v);color:#fff;content:"✓"}
+.pill.wait i{background:var(--warn)}
+.lintband{background:var(--band)}
+.lintout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.lintout .tile{width:120px;aspect-ratio:1;border-radius:24px;background:var(--tile);display:grid;place-items:center}
+.lintout .tile img{width:88%;height:88%}
+.lintout h3{margin:0 0 8px;font-size:20px}
+@media(max-width:600px){.lintout{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.lintout .checks{justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="band hero"><div class="wrap">
   <h1>Flask 아이콘 키트</h1>
-  <p>Flask 퀵메뉴 아이콘 6종에서 뽑은 스타일 스펙, 그 스펙으로 아이콘을 검사하는 코드, 키워드로 새 아이콘을 만드는 생성 서버를 하나로 묶었습니다. 이 페이지는 저장소의 검사기 코드를 브라우저에서 그대로 실행합니다.</p>
+  <p>트렌드 키워드를 넣으면 Flask 퀵메뉴 아이콘 6종의 스타일로 새 아이콘을 그리고, 규칙 6개로 검사한 뒤 퀵메뉴에 올린 모습까지 보여줍니다. 생성은 저장소의 서버 코드가, 검사는 같은 검사기 코드가 합니다.</p>
   <div class="links">
     <a href="https://github.com/khyunaa/flask-icon-kit">GitHub 저장소</a>
     <a href="https://github.com/khyunaa/flask-icon-kit/blob/main/docs/integration.md">개발자 연동 가이드</a>
-    <span class="pill" id="mode"><i></i><span id="modeText">생성 서버 연결 안 됨 · 검사와 예시만 가능</span></span>
+    <span class="pill wait" id="mode"><i></i><span id="modeText">생성 서버 확인 중</span></span>
   </div>
 </div></header>
 
-<section class="band toolband" aria-label="검사와 생성"><div class="wrap tool">
+<section class="band toolband" aria-label="아이콘 생성"><div class="wrap tool">
   <div class="ctl panel">
-    <h3>내 아이콘 검사</h3>
-    <textarea id="paste" spellcheck="false" placeholder="SVG 코드를 붙여 넣거나 .svg 파일을 여기로 끌어 오세요"></textarea>
-    <div class="row">
-      <button class="go" id="checkBtn" type="button">검사</button>
-      <label class="ghost" style="display:inline-grid;place-items:center">파일 선택<input id="file" type="file" accept=".svg,image/svg+xml" hidden></label>
-    </div>
-    <p class="hint" id="checkMsg" aria-live="polite">손으로 그린 아이콘도 같은 규칙으로 검사할 수 있어요. 파일은 서버로 보내지 않아요.</p>
-    <h3>새 아이콘 생성</h3>
+    <h3>트렌드 키워드</h3>
     <form class="field" id="genForm"><input id="kw" maxlength="20" autocomplete="off" placeholder="예: 족보, 학식" aria-label="트렌드 키워드"><button class="go" id="genBtn" type="submit" disabled>생성</button></form>
-    <p class="hint" id="genMsg">생성은 API 키를 가진 서버가 필요해요. 주소 끝에 <code>?api=서버주소</code>를 붙이면 연결돼요.</p>
+    <p class="hint" id="genMsg" aria-live="polite">생성 서버를 확인하고 있어요.</p>
+    <ol class="steps" id="steps"><li>키워드 받기</li><li>스타일 규칙대로 그리기</li><li>규칙 검사 · 어기면 한 번 다시 그리기</li><li>퀵메뉴에 올리기</li></ol>
     <h3>미리 만든 예시</h3>
     <div class="chips" id="chips"></div>
+    <div id="madeWrap" hidden><h3>방금 만든 아이콘</h3><div class="chips" id="made"></div></div>
   </div>
   <div class="out">
-    <div class="big" id="big"><img id="bigImg" alt=""><div class="spin">그리는 중</div></div>
+    <div class="big" id="big"><img id="bigImg" alt=""><div class="spin" id="spin">그리는 중</div></div>
     <div>
       <h3 id="title">불러오는 중</h3>
       <p class="meta" id="meta"></p>
@@ -148,10 +155,36 @@ curl -X POST $ICON_API/icons \
   </div>
 </div></section>
 
+<section class="band sec lintband" aria-labelledby="lintTitle"><div class="wrap two">
+  <div>
+    <h2 id="lintTitle">디자이너용 · 손으로 그린 아이콘 검사</h2>
+    <p>생성과는 별개 기능이에요. Figma에서 내보낸 SVG를 넣으면 생성 결과와 같은 규칙 6개로 확인합니다. 파일은 서버로 보내지 않아요.</p>
+    <textarea id="paste" spellcheck="false" placeholder="SVG 코드를 붙여 넣거나 .svg 파일을 여기로 끌어 오세요"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="go" id="checkBtn" type="button">검사</button>
+      <label class="ghost" style="display:inline-grid;place-items:center">파일 선택<input id="file" type="file" accept=".svg,image/svg+xml" hidden></label>
+    </div>
+    <p class="hint" id="checkMsg" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+  <div class="panel lintout" id="lintOut">
+    <div class="tile"><img id="lintImg" alt="" hidden></div>
+    <div>
+      <h3 id="lintTitleOut">검사 결과</h3>
+      <ul class="checks" id="lintRules" aria-label="손그림 아이콘 검사 결과"></ul>
+      <ul class="why" id="lintWhy"><li>SVG를 넣고 검사를 누르면 여기에 결과가 나와요.</li></ul>
+    </div>
+  </div>
+</div></section>
+
 <footer class="band"><div class="wrap">김현아 · Flask 트렌드 퀵메뉴 제안 설계의 일부. Flask 앱에는 아직 적용하지 않은 제안 기능입니다. 아이콘 이미지는 Flask 디자인 자산이에요.</div></footer>
 
 <script type="module">
 import { loadBrowserKit } from '../src/browser.js';
+
+// 배포한 생성 서버 주소. ?api=로 바꿔 열 수 있어요. Vercel 주소로 열면 같은 서버를 써요.
+const DEFAULT_API = '';
+const params = new URLSearchParams(location.search);
+const API = (params.get('api') || (location.hostname.endsWith('.vercel.app') ? location.origin + '/api' : DEFAULT_API)).replace(/\/+$/, '');
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -164,89 +197,111 @@ const examples = await Promise.all(Object.entries(meta).map(async ([file, m]) =>
   const svg = await (await fetch(`../examples/${file}.svg`)).text();
   return { title: m.keyword, meta: m.metaphor, svg, source: 'example', report: kit.check(svg) };
 }));
+const made = [];
 let cur = examples[0];
+let busy = false;
 
-const api = new URLSearchParams(location.search).get('api');
-if (api) {
-  $('genBtn').disabled = false;
-  $('mode').classList.add('live');
-  $('modeText').textContent = '생성 서버 연결됨';
-  $('genMsg').textContent = '연결한 서버: ' + api;
+const cls = (c) => (c.ok ? 'pass' : c.level === 'warn' ? 'warn' : 'fail');
+const checksHtml = (r) => r.results.map((c) => `<li class="${cls(c)}" title="${esc(c.detail)}">${c.ok ? '✓' : '!'} ${esc(c.label)}</li>`).join('');
+const whyHtml = (r) => r.results.filter((c) => !c.ok).map((c) => `<li><b>${esc(c.label)}</b> · ${esc(c.detail)}</li>`).join('');
+
+function setMode(state, text) {
+  $('mode').classList.toggle('live', state === 'live');
+  $('mode').classList.toggle('wait', state === 'wait');
+  $('modeText').textContent = text;
+}
+function setSteps(on, done) {
+  [...$('steps').children].forEach((li, i) => { li.classList.toggle('on', i === on); li.classList.toggle('done', i < done); });
 }
 
 function show(item) {
   cur = item;
-  const clean = kit.sanitize(item.svg);
-  $('bigImg').src = uri(clean);
+  $('bigImg').src = uri(kit.sanitize(item.svg));
   $('bigImg').alt = item.title + ' 아이콘';
   $('title').textContent = item.title;
   $('meta').textContent = item.meta || '';
-  const r = item.report;
-  const src = { example: '미리 만든 예시', upload: '직접 넣은 SVG', live: `방금 생성 · ${((item.ms || 0) / 1000).toFixed(1)}초` }[item.source];
-  const s = [src];
-  if (r.warnings) s.push(`경고 ${r.warnings}`);
+  const s = [{ example: '미리 만든 예시', live: `방금 생성 · ${((item.ms || 0) / 1000).toFixed(1)}초` }[item.source]];
   if (item.retried) s.push('한 번 다시 그림');
+  if (item.report.warnings) s.push(`경고 ${item.report.warnings}`);
   $('stat').innerHTML = s.map((x) => `<span>${esc(x)}</span>`).join('');
-  const cls = (c) => (c.ok ? 'pass' : c.level === 'warn' ? 'warn' : 'fail');
-  $('rules').innerHTML = r.results.map((c) => `<li class="${cls(c)}" title="${esc(c.detail)}">${c.ok ? '✓' : '!'} ${esc(c.label)}</li>`).join('');
-  $('why').innerHTML = r.results.filter((c) => !c.ok).map((c) => `<li><b>${esc(c.label)}</b> · ${esc(c.detail)}</li>`).join('');
-  [...$('chips').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === item.title && item.source === 'example')));
+  $('rules').innerHTML = checksHtml(item.report);
+  $('why').innerHTML = whyHtml(item.report);
+  for (const box of ['chips', 'made']) [...$(box).children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.list === item.source && b.dataset.k === item.title)));
   renderMenu();
 }
 
 function renderMenu() {
   const trend = [];
-  for (const h of [cur, ...examples]) if (h.report.passed && !trend.find((t) => t.title === h.title)) { trend.push(h); if (trend.length === 2) break; }
+  for (const h of [cur, ...made, ...examples]) if (h.report.passed && !trend.find((t) => t.title === h.title)) { trend.push(h); if (trend.length === 2) break; }
   const label = Object.fromEntries(kit.spec.references.map((r) => [r.id, r.label]));
   $('menu').innerHTML = FIXED.map((k) => `<div class="slot"><img src="${uri(kit.refs[k])}" alt=""><span>${esc(label[k])}</span></div>`).join('') +
     trend.map((t) => `<div class="slot"><span class="hot">HOT</span><img src="${uri(kit.sanitize(t.svg))}" alt=""><span>${esc(t.title)}</span></div>`).join('');
 }
-
-function checkText(text, name) {
-  const report = kit.check(text);
-  show({ title: name, meta: report.passed ? '모든 규칙 통과' : '고칠 곳이 있어요', svg: report.results[0].detail.includes('읽을 수 없음') ? '' : text, source: 'upload', report });
-  $('checkMsg').textContent = report.passed ? '통과했어요. 퀵메뉴 미리보기에 올렸어요.' : `${report.errors}개 규칙을 어겼어요. 아이콘 아래에서 이유를 확인하세요.`;
+function renderMade() {
+  $('madeWrap').hidden = !made.length;
+  $('made').innerHTML = made.map((x, i) => `<button class="chip" type="button" data-list="live" data-k="${esc(x.title)}" data-i="${i}">${esc(x.title)}</button>`).join('');
 }
 
-$('checkBtn').addEventListener('click', () => {
-  const t = $('paste').value.trim();
-  if (!t) { $('checkMsg').textContent = 'SVG 코드를 먼저 넣어 주세요.'; return; }
-  checkText(t, '붙여 넣은 SVG');
-});
-async function readFile(f) {
-  if (!f) return;
-  if (f.size > 200 * 1024) { $('checkMsg').textContent = '200KB보다 큰 파일은 검사하지 않아요.'; return; }
-  const t = await f.text();
-  $('paste').value = t;
-  checkText(t, f.name.replace(/\.svg$/i, ''));
+/* ---------- 생성 서버 ---------- */
+async function checkServer() {
+  if (!API) { setMode('off', '생성 서버 없음 · 예시만 볼 수 있어요'); $('genMsg').textContent = '생성 서버가 연결되지 않았어요. 미리 만든 예시를 볼 수 있어요.'; setSteps(-1, 0); return; }
+  try {
+    const res = await fetch(API + '/health', { cache: 'no-store' });
+    const data = await res.json();
+    if (data.generation) {
+      setMode('live', '생성 서버 연결됨');
+      $('genBtn').disabled = false;
+      $('genMsg').textContent = '키워드를 넣고 생성을 누르면 30초 안팎이 걸려요.';
+    } else {
+      setMode('off', '생성 서버에 API 키가 없어요 · 예시만');
+      $('genMsg').textContent = '생성 서버는 켜져 있지만 API 키가 설정되지 않았어요.';
+    }
+  } catch {
+    setMode('off', '생성 서버에 연결하지 못했어요 · 예시만');
+    $('genMsg').textContent = '생성 서버에 연결하지 못했어요. 미리 만든 예시를 볼 수 있어요.';
+  }
+  setSteps(-1, 0);
 }
-$('file').addEventListener('change', (e) => readFile(e.target.files[0]));
-const ta = $('paste');
-ta.addEventListener('dragover', (e) => { e.preventDefault(); ta.classList.add('drag'); });
-ta.addEventListener('dragleave', () => ta.classList.remove('drag'));
-ta.addEventListener('drop', (e) => { e.preventDefault(); ta.classList.remove('drag'); readFile(e.dataTransfer.files[0]); });
 
 $('genForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const kw = $('kw').value.trim();
-  if (!api) return;
-  if (!kw) { $('genMsg').textContent = '키워드를 먼저 넣어 주세요.'; return; }
+  if (busy || $('genBtn').disabled) return;
+  if (!kw) { $('genMsg').textContent = '키워드를 먼저 넣어 주세요.'; $('kw').focus(); return; }
+  busy = true;
   $('genBtn').disabled = true; $('big').classList.add('busy'); $('genMsg').textContent = '';
+  setSteps(1, 1);
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    const sec = Math.round((performance.now() - t0) / 1000);
+    $('spin').textContent = `그리는 중 · ${sec}초`;
+    if (sec === 25) setSteps(2, 2);
+  }, 500);
   try {
-    const res = await fetch(new URL('/icons', api), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keyword: kw }) });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ? data.error.message : res.status);
-    show({ title: data.keyword, meta: data.metaphor, svg: data.svg, source: 'live', ms: data.durationMs, retried: data.retried, report: kit.check(data.svg) });
-    $('genMsg').textContent = data.status === 'ready_for_review' ? '검사를 통과했어요. 앱에 올리려면 디자이너 승인이 필요해요.' : '다시 그려도 규칙을 다 지키지 못했어요. 디자이너가 직접 확인해야 해요.';
+    const res = await fetch(API + '/icons', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keyword: kw }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error ? data.error.message : `서버 오류 (${res.status})`);
+    const item = { title: data.keyword, meta: data.metaphor, svg: data.svg, source: 'live', ms: data.durationMs, retried: data.retried, report: kit.check(data.svg) };
+    made.unshift(item);
+    renderMade();
+    show(item);
+    setSteps(-1, 4);
+    $('genMsg').textContent = item.report.passed
+      ? '규칙을 모두 지켰어요. 실제 앱에서는 디자이너 승인 뒤에 노출돼요.'
+      : '다시 그려도 규칙을 다 지키지 못해 퀵메뉴에는 올리지 않았어요. 디자이너가 직접 확인해야 해요.';
   } catch (err) {
+    setSteps(-1, 0);
     $('genMsg').textContent = '생성하지 못했어요: ' + err.message;
   } finally {
-    $('genBtn').disabled = false; $('big').classList.remove('busy');
+    clearInterval(tick);
+    busy = false;
+    $('genBtn').disabled = false; $('big').classList.remove('busy'); $('spin').textContent = '그리는 중';
   }
 });
 
-$('chips').innerHTML = examples.map((x) => `<button class="chip" type="button" data-k="${esc(x.title)}">${esc(x.title)}</button>`).join('');
-$('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) show(examples.find((x) => x.title === b.dataset.k)); });
+$('chips').innerHTML = examples.map((x) => `<button class="chip" type="button" data-list="example" data-k="${esc(x.title)}">${esc(x.title)}</button>`).join('');
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b && !busy) show(examples.find((x) => x.title === b.dataset.k)); });
+$('made').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && !busy) show(made[+b.dataset.i]); });
 
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(kit.sanitize(cur.svg) || ''); $('actMsg').textContent = 'SVG를 복사했어요. Figma에 바로 붙여 넣을 수 있어요.'; }
@@ -259,6 +314,36 @@ $('dl').addEventListener('click', () => {
   a.click();
 });
 
+/* ---------- 디자이너용 검사 (생성과 별개) ---------- */
+function lint(text, name) {
+  const report = kit.check(text);
+  const readable = !report.results[0].detail.includes('읽을 수 없음');
+  $('lintImg').hidden = !readable;
+  if (readable) $('lintImg').src = uri(kit.sanitize(text));
+  $('lintTitleOut').textContent = name;
+  $('lintRules').innerHTML = checksHtml(report);
+  $('lintWhy').innerHTML = whyHtml(report) || '<li>규칙 6개를 모두 지켰어요.</li>';
+  $('checkMsg').textContent = report.passed ? '통과했어요.' : `${report.errors}개 규칙을 어겼어요.`;
+}
+$('checkBtn').addEventListener('click', () => {
+  const t = $('paste').value.trim();
+  if (!t) { $('checkMsg').textContent = 'SVG 코드를 먼저 넣어 주세요.'; return; }
+  lint(t, '붙여 넣은 SVG');
+});
+async function readFile(f) {
+  if (!f) return;
+  if (f.size > 200 * 1024) { $('checkMsg').textContent = '200KB보다 큰 파일은 검사하지 않아요.'; return; }
+  const t = await f.text();
+  $('paste').value = t;
+  lint(t, f.name.replace(/\.svg$/i, ''));
+}
+$('file').addEventListener('change', (e) => readFile(e.target.files[0]));
+const ta = $('paste');
+ta.addEventListener('dragover', (e) => { e.preventDefault(); ta.classList.add('drag'); });
+ta.addEventListener('dragleave', () => ta.classList.remove('drag'));
+ta.addEventListener('drop', (e) => { e.preventDefault(); ta.classList.remove('drag'); readFile(e.dataTransfer.files[0]); });
+
+/* ---------- 스펙 ---------- */
 const S = kit.spec;
 $('refs').innerHTML = S.references.map((r) => `<figure><img src="${uri(kit.refs[r.id])}" alt=""><figcaption>${esc(r.label)}</figcaption></figure>`).join('');
 $('swatches').innerHTML = S.palette.colors.map((c) => `<i title="${c}" style="background:${c}"></i>`).join('');
@@ -271,6 +356,8 @@ $('tokens').innerHTML = [
 ].map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('');
 
 show(cur);
+setSteps(-1, 0);
+checkServer();
 </script>
 </body>
 </html>
