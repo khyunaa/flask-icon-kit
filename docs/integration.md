@@ -19,7 +19,7 @@
 
 ## API
 
-서버는 `server/index.js` 하나입니다. 서버 사이 호출을 전제로 하며, `ICON_API_TOKEN`을 설정하면 모든 요청(`/health` 제외)에 `Authorization: Bearer <토큰>`이 필요합니다.
+API 본체는 `server/handler.js` 하나이고, Node 서버(`server/index.js`)나 Vercel 함수(`api/`)로 띄웁니다. 경로는 마지막 부분으로 찾기 때문에 `/icons`와 `/api/icons` 둘 다 됩니다. Flask에 붙일 때는 서버 사이 호출을 전제로 `ICON_API_TOKEN`을 설정하세요. 그러면 모든 요청(`/health` 제외)에 `Authorization: Bearer <토큰>`이 필요합니다. 공개 데모 서버(`https://flask-icon-kit.vercel.app/api`)는 브라우저에서 바로 부르기 때문에 토큰 없이 열려 있고, IP당·하루 한도와 워크스페이스 지출 한도로 막아 둡니다.
 
 ### `POST /icons`
 
@@ -82,7 +82,7 @@ Authorization: Bearer <ICON_API_TOKEN>
 | 401 | `unauthorized` | 토큰이 없거나 틀림 |
 | 404 | `not_found` | 없는 경로 |
 | 413 | `too_large` | 요청 본문이 64KB를 넘음 |
-| 429 | `rate_limited` | 이 서버의 분당 한도, 또는 모델 쪽 한도 |
+| 429 | `rate_limited`, `daily_limit` | 이 서버의 분당·하루 한도, 또는 모델 쪽 한도 |
 | 502 | `no_svg`, `provider_error`, `auth` | 모델이 SVG를 주지 않음, 모델 호출 실패, API 키 오류 |
 | 503 | `generation_off` | `ANTHROPIC_API_KEY`가 없음 |
 

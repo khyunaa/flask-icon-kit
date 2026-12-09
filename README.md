@@ -4,7 +4,8 @@ Flask 퀵메뉴 아이콘의 스타일 기준을 **코드가 읽을 수 있는 �
 
 > **상태:** Flask 앱에 아직 적용하지 않은 제안 기능의 프로토타입입니다. 앱 연동은 하지 않았고, 연동할 때 필요한 것을 [연동 가이드](docs/integration.md)에 정리했습니다.
 
-- **데모:** https://khyunaa.github.io/flask-icon-kit/demo/ — 같은 검사기 코드를 브라우저에서 실행합니다. 로그인이나 서버 없이 SVG를 넣어 검사할 수 있어요. (소스: [`demo/`](demo/index.html))
+- **데모:** https://khyunaa.github.io/flask-icon-kit/demo/ — 키워드를 넣으면 배포된 생성 서버가 아이콘을 그리고, 같은 검사기 코드가 브라우저에서 결과를 검사합니다. 로그인 없이 쓸 수 있어요. 페이지 아래에는 손으로 그린 SVG를 검사하는 디자이너용 섹션이 따로 있어요. (소스: [`demo/`](demo/index.html))
+- **생성 API:** `https://flask-icon-kit.vercel.app/api` — Vercel에 배포한 이 저장소의 서버 코드 (`api/`, `server/handler.js`)
 - **연동 가이드:** [`docs/integration.md`](docs/integration.md) — API, 승인 흐름, 저장 구조, 보안
 
 ![퀵메뉴 미리보기: 고정 4칸과 트렌드 2칸](docs/quickmenu.png)
@@ -31,10 +32,14 @@ src/index.js         Node 진입점 (@xmldom/xmldom으로 SVG 파싱)
 src/browser.js       브라우저 진입점 (브라우저 DOMParser 사용)
 src/providers/       모델 연결 (Anthropic). 다른 모델은 함수 하나로 교체
 cli/flask-icon.js    check · generate · palette 명령
-server/index.js      POST /icons, POST /check를 받는 작은 HTTP 서버
+server/handler.js    API 본체: /health · /spec · /check · /icons (Web 표준 Request → Response)
+server/index.js      handler를 Node 서버로 실행 (자체 호스팅)
+server/vercel.js     handler를 Vercel 함수로 실행할 때의 설정 (공개 데모용 기본 한도)
+api/                 Vercel 함수 진입점 (health, icons)
+vercel.json          함수 실행 시간, 포함 파일, / → /demo/ 이동
 examples/            같은 규칙으로 미리 생성한 아이콘 6종 (모두 검사 통과)
 demo/                브라우저 데모
-test/                node:test 21개
+test/                node:test 25개
 ```
 
 ## 검사 규칙 6개
@@ -108,11 +113,20 @@ ANTHROPIC_API_KEY=... ICON_API_TOKEN=... npm start   # :8787
 | `ANTHROPIC_API_KEY` | 없으면 생성이 꺼지고 `/check`만 동작 | 없음 |
 | `FLASK_ICON_MODEL` | 사용할 모델 이름 | `claude-sonnet-5-5` |
 | `ICON_API_TOKEN` | 설정하면 `Authorization: Bearer` 토큰을 요구 | 없음 |
-| `ALLOWED_ORIGIN` | CORS를 허용할 어드민 주소 | 없음 |
+| `ALLOWED_ORIGIN` | CORS를 허용할 주소, 쉼표로 여러 개 | 없음 |
 | `ICONS_PER_MINUTE` | 클라이언트당 분당 생성 횟수 | 10 |
+| `ICONS_PER_DAY` | 실행 중인 서버 한 대당 하루 생성 횟수 (0은 제한 없음) | 0 |
 | `PORT` | 포트 | 8787 |
 
 API 형식과 응답 예시는 [연동 가이드](docs/integration.md#api)에 있습니다.
+
+### 공개 데모 서버 (Vercel)
+
+데모가 쓰는 생성 서버는 이 저장소를 Vercel에 그대로 연결해 배포한 것입니다. `api/*.js`가 `server/handler.js`를 Vercel 함수로 실행합니다.
+
+- 환경 변수는 `ANTHROPIC_API_KEY` 하나만 넣었습니다. 나머지는 `server/vercel.js`의 기본값을 씁니다: CORS는 `https://khyunaa.github.io`, 방문자 IP당 분당 3회, 서버 한 대당 하루 40회.
+- 공개 페이지라 토큰 없이 호출됩니다. 서버 안의 한도는 보조 장치이고, 비용의 실제 상한은 키가 속한 Anthropic 워크스페이스의 **월 지출 한도**(데모용 워크스페이스, US$5)입니다.
+- `main`에 푸시하면 Vercel이 다시 배포합니다.
 
 ### 데모를 내 컴퓨터에서 열기
 
@@ -124,8 +138,8 @@ python3 -m http.server 8000   # 저장소 최상위에서
 
 ## 확인한 것과 하지 않은 것
 
-- **확인한 것:** 테스트 21개가 검사 규칙, 정리기, 다시 그리기 흐름, 서버 인증·레이트 리밋·입력 검증, CLI 종료 코드를 확인합니다. 모델 호출은 가짜 모델로 대신했습니다.
-- **확인하지 않은 것:** 이 저장소의 서버로 실제 API 키를 써서 생성해 보지는 않았습니다. `examples/`의 아이콘은 같은 프롬프트로 Claude 아티팩트에서 생성한 결과입니다. 생성 시간과 비용도 재지 않았습니다.
+- **확인한 것:** 테스트 25개가 검사 규칙, 정리기, 다시 그리기 흐름, 서버 인증·CORS·레이트 리밋·하루 한도·입력 검증, CLI 종료 코드를 확인합니다. 테스트에서는 모델 호출을 가짜 모델로 대신했습니다. 배포한 서버로 실제 생성도 해 봤습니다(2026-12-09, 키워드 "시험기간", 11.7초, 규칙 6개 통과).
+- **확인하지 않은 것:** 생성 시간과 비용은 몇 번 돌린 값이라 평균으로 볼 수 없습니다. 여러 키워드로 충분히 돌려 통과율과 비용을 재지는 않았습니다. `examples/`의 아이콘은 같은 프롬프트로 Claude 아티팩트에서 미리 생성한 결과입니다.
 - **판단하지 못하는 것:** 규칙 6개는 형식만 봅니다. 아이콘이 키워드를 잘 표현하는지, 보기 좋은지는 판단하지 못하므로 디자이너 승인 단계가 꼭 필요합니다.
 
 ## 라이선스
