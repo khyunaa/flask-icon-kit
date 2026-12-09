@@ -4,7 +4,7 @@ Flask 퀵메뉴 아이콘의 스타일 기준을 **코드가 읽을 수 있는 �
 
 > **상태:** Flask 앱에 아직 적용하지 않은 제안 기능의 프로토타입입니다. 앱 연동은 하지 않았고, 연동할 때 필요한 것을 [연동 가이드](docs/integration.md)에 정리했습니다.
 
-- **데모:** [`demo/`](demo/index.html) — 같은 검사기 코드를 브라우저에서 실행합니다. 서버 없이 SVG를 넣어 검사할 수 있어요.
+- **데모:** https://khyunaa.github.io/flask-icon-kit/demo/ — 같은 검사기 코드를 브라우저에서 실행합니다. 로그인이나 서버 없이 SVG를 넣어 검사할 수 있어요. (소스: [`demo/`](demo/index.html))
 - **연동 가이드:** [`docs/integration.md`](docs/integration.md) — API, 승인 흐름, 저장 구조, 보안
 
 ![퀵메뉴 미리보기: 고정 4칸과 트렌드 2칸](docs/quickmenu.png)
